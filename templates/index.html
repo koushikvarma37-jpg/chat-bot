@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>POTATO V9.0</title>
+    <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --purple: #a600a6;
+            --yellow: #fff77a;
+            --teal: #4deeea;
+            --red: #ff6b6b;
+            --border: 3px solid #000;
+            --shadow: 8px 8px 0px #000;
+        }
+
+        body {
+            background-color: var(--purple);
+            /* Polka Dot Pattern */
+            background-image: radial-gradient(var(--yellow) 20%, transparent 20%),
+                radial-gradient(var(--yellow) 20%, transparent 20%);
+            background-size: 50px 50px;
+            background-position: 0 0, 25px 25px;
+            font-family: 'Comic Neue', cursive;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        .chat-container {
+            width: 90%;
+            max-width: 450px;
+            height: 650px;
+            background-color: var(--yellow);
+            border: var(--border);
+            display: flex;
+            flex-direction: column;
+
+            /* --- THE ANIMATION MAGIC --- */
+            /* Default State: Tilted and shadowed */
+            transform: rotate(-3deg);
+            box-shadow: 10px 10px 0px #000;
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        /* Hover State: Straightens, slides right, and lifts up */
+        .chat-container:hover {
+            transform: rotate(0deg) translateX(20px) translateY(-10px);
+            box-shadow: 20px 20px 0px #000;
+        }
+
+        .header {
+            background: #000;
+            color: #fff;
+            padding: 15px;
+            font-size: 24px;
+            font-weight: 700;
+            border-bottom: var(--border);
+        }
+
+        .chat-area {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            /* Lined Paper Effect */
+            background-image: linear-gradient(#ccc 1px, transparent 1px);
+            background-size: 100% 25px;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 15px;
+            border: var(--border);
+            box-shadow: 4px 4px 0px #000;
+            font-weight: bold;
+            font-size: 18px;
+            position: relative;
+            animation: popIn 0.3s ease-out;
+        }
+
+        @keyframes popIn {
+            from {
+                transform: scale(0);
+            }
+
+            to {
+                transform: scale(1);
+            }
+        }
+
+        .bot {
+            align-self: flex-start;
+            background: var(--red);
+            border-radius: 20px 20px 20px 0;
+        }
+
+        .user {
+            align-self: flex-end;
+            background: var(--teal);
+            border-radius: 20px 20px 0 20px;
+        }
+
+        /* Robot Icon */
+        .bot::before {
+            content: '🤖';
+            position: absolute;
+            left: -45px;
+            top: 0;
+            width: 35px;
+            height: 35px;
+            background: #fff;
+            border: 2px solid #000;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .input-area {
+            padding: 15px;
+            background: #fff;
+            border-top: var(--border);
+            display: flex;
+            gap: 10px;
+        }
+
+        input {
+            flex: 1;
+            padding: 15px;
+            border: var(--border);
+            font-family: 'Comic Neue', cursive;
+            font-weight: bold;
+            font-size: 16px;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        input:focus {
+            box-shadow: 5px 5px 0px var(--purple);
+        }
+
+        button {
+            background: #000;
+            color: #fff;
+            border: none;
+            padding: 0 25px;
+            font-family: 'Comic Neue', cursive;
+            font-weight: bold;
+            font-size: 20px;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+
+        button:hover {
+            background: var(--purple);
+            transform: translate(-3px, -3px);
+            box-shadow: 5px 5px 0px #000;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="chat-container">
+        <div class="header">POTATO V9.0</div>
+        <div class="chat-area" id="chatbox">
+            <div class="message bot">I AM CONNECTED. REALITY IS BUFFFERING. SPEAK.</div>
+        </div>
+        <div class="input-area">
+            <input type="text" id="userInput" placeholder="Type nonsense..." autocomplete="off">
+            <button onclick="sendMessage()">YEET</button>
+        </div>
+    </div>
+
+    <script>
+        const chatbox = document.getElementById('chatbox');
+        const userInput = document.getElementById('userInput');
+
+        function addMessage(text, sender) {
+            const div = document.createElement('div');
+            div.className = `message ${sender}`;
+            div.innerText = text;
+            chatbox.appendChild(div);
+            chatbox.scrollTop = chatbox.scrollHeight;
+        }
+
+        async function sendMessage() {
+            const text = userInput.value.trim();
+            if (!text) return;
+
+            addMessage(text, 'user');
+            userInput.value = '';
+
+            try {
+                const response = await fetch('/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: text })
+                });
+                const data = await response.json();
+                addMessage(data.reply, 'bot');
+            } catch (e) {
+                addMessage("ERROR. THE INTERNET IS BROKEN.", 'bot');
+            }
+        }
+
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+    </script>
+</body>
+
+</html>
